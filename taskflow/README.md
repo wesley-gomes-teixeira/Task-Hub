@@ -8,7 +8,7 @@ Aplicação web para gerenciamento de tarefas com board Kanban, desenvolvida com
 - **Frontend:** HTML, CSS e JavaScript puro
 - **Auth:** JWT + bcrypt
 - **Banco:** SQLite (arquivo `backend/taskflow.db`)
-
+ 
 ## Como rodar
 
 ```powershell
