@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskHub — Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-container">
+
+    <div class="auth-left">
+      <div class="auth-left-logo">Task<span>Hub</span></div>
+      <p>Organize tarefas, colabore com sua equipe e acompanhe o progresso em tempo real.</p>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><i data-lucide="layout-dashboard"></i></div>
+          <span>Board Kanban visual e intuitivo</span>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><i data-lucide="users"></i></div>
+          <span>Colaboração com perfis e cargos de TI</span>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><i data-lucide="target"></i></div>
+          <span>Prioridades e atribuição de tarefas</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-card">
+        <div id="error-msg" class="error-msg"></div>
+
+        <!-- LOGIN -->
+        <div id="login-form">
+          <h2>Bem-vindo de volta</h2>
+          <p class="subtitle">Entre na sua conta para continuar</p>
+          <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="login-email" placeholder="seu@email.com" />
+          </div>
+          <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="login-password" placeholder="••••••••" />
+          </div>
+          <button class="btn btn-primary" onclick="doLogin()">Entrar</button>
+          <div class="auth-switch">
+            Não tem conta? <a href="#" onclick="toggleForm()">Cadastre-se grátis</a>
+          </div>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="register-form" class="hidden">
+          <h2>Criar conta</h2>
+          <p class="subtitle">Preencha os dados para começar</p>
+          <div class="form-group">
+            <label>Nome completo</label>
+            <input type="text" id="reg-name" placeholder="Seu nome" />
+          </div>
+          <div class="form-group">
+            <label>E-mail</label>
+            <input type="email" id="reg-email" placeholder="seu@email.com" />
+          </div>
+          <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="reg-password" placeholder="••••••••" />
+          </div>
+          <div class="form-group">
+            <label>Perfil de acesso</label>
+            <select id="reg-role" onchange="toggleCargoField()">
+              <option value="owner">Gerente de Projeto</option>
+              <option value="member" selected>Membro da equipe</option>
+              <option value="stakeholder">Stakeholder (somente visualização)</option>
+            </select>
+          </div>
+          <div class="form-group" id="cargo-group">
+            <label>Cargo</label>
+            <select id="reg-cargo">
+              <option value="Desenvolvedor Frontend">Desenvolvedor Frontend</option>
+              <option value="Desenvolvedor Backend">Desenvolvedor Backend</option>
+              <option value="Desenvolvedor Full Stack">Desenvolvedor Full Stack</option>
+              <option value="Designer UX/UI">Designer UX/UI</option>
+              <option value="QA / Analista de Testes">QA / Analista de Testes</option>
+              <option value="DevOps / Infraestrutura">DevOps / Infraestrutura</option>
+              <option value="Analista de Sistemas">Analista de Sistemas</option>
+              <option value="Product Manager">Product Manager</option>
+              <option value="Scrum Master">Scrum Master</option>
+              <option value="Tech Lead">Tech Lead</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="doRegister()">Criar conta</button>
+          <div class="auth-switch">
+            Já tem conta? <a href="#" onclick="toggleForm()">Entrar</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    lucide.createIcons();
+    if (getToken()) window.location.href = 'pages/projects.html';
+
+    function toggleCargoField() {
+      const role = document.getElementById('reg-role').value;
+      const group = document.getElementById('cargo-group');
+      group.style.display = role === 'stakeholder' ? 'none' : 'block';
+    }
+
+    function toggleForm() {
+      document.getElementById('login-form').classList.toggle('hidden');
+      document.getElementById('register-form').classList.toggle('hidden');
+      showError('');
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.style.display = msg ? 'block' : 'none';
+    }
+
+    async function doLogin() {
+      const email    = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      try {
+        const res = await api.auth.login(email, password);
+        setSession(res.token, res.user);
+        window.location.href = 'pages/projects.html';
+      } catch (e) { showError(e.message); }
+    }
+
+    async function doRegister() {
+      const name     = document.getElementById('reg-name').value.trim();
+      const email    = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const role     = document.getElementById('reg-role').value;
+      const cargo    = role !== 'stakeholder' ? document.getElementById('reg-cargo').value : null;
+      try {
+        await api.auth.register(name, email, password, role, cargo);
+        const res = await api.auth.login(email, password);
+        setSession(res.token, res.user);
+        window.location.href = 'pages/projects.html';
+      } catch (e) { showError(e.message); }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (!document.getElementById('login-form').classList.contains('hidden')) doLogin();
+        else doRegister();
+      }
+    });
+  </script>
+</body>
+</html>
